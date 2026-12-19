@@ -98,8 +98,8 @@ Step(/^the turn count is (\d+)$/, async ({ page }, turnCount: string) => {
 
 Step(/^Blue has won the game$/, async ({ page }) => {
   await setFixture(page, {
-    blue: { row: 0, column: 7 },
-    red: { row: 8, column: 8 },
+    blue: { row: 0, column: 3 },
+    red: { row: 4, column: 4 },
     walls: [],
     currentPlayer: 'Red',
     turnCount: 1,
@@ -204,10 +204,10 @@ Step(/^a URL with malformed game state is opened$/, async ({ page }) => {
 Step(/^the board should have (\d+) rows and (\d+) columns$/, async ({ page }, rows: string, columns: string) => {
   const active = await ensureHarness(page);
   const state = await getState(active);
-  expect(state?.boardSize).toBe(16);
+  expect(state?.boardSize).toBe(Number(rows));
   await expect(active.getByTestId('board')).toHaveAttribute('data-rows', String(rows));
   await expect(active.getByTestId('board')).toHaveAttribute('data-columns', String(columns));
-  await expect(active.locator('[data-testid^="cell-"]')).toHaveCount(256);
+  await expect(active.locator('[data-testid^="cell-"]')).toHaveCount(Number(rows) * Number(columns));
 });
 
 Step(/^(Blue|Red) should be at row (\d+) column (\d+)$/, async ({ page }, player: Player, row: string, column: string) => {
@@ -249,6 +249,16 @@ Step(/^there should be a (Blue|Red) wall at row (\d+) column (\d+)$/, async ({ p
 Step(/^there should be no wall at row (\d+) column (\d+)$/, async ({ page }, row: string, column: string) => {
   const state = await getState(page);
   expect(state?.walls.some((wall) => wall.row === Number(row) && wall.column === Number(column))).toBe(false);
+});
+
+Step(/^the action feedback should say (.*)$/, async ({ page }, message: string) => {
+  const active = activePage(page);
+  await expect(active.getByTestId('action-feedback')).toHaveText(message);
+});
+
+Step(/^the blocked cell should be marked at row (\d+) column (\d+)$/, async ({ page }, row: string, column: string) => {
+  const active = activePage(page);
+  await expect(active.getByTestId(`cell-${row}-${column}`)).toHaveClass(/blocked/);
 });
 
 Step(/^the action history should contain (Blue|Red) building a wall at row (\d+) column (\d+)$/, async ({ page }, player: Player, row: string, column: string) => {
@@ -340,7 +350,7 @@ Step(/^an invalid-state error should be shown$/, async ({ page }) => {
 
 Step(/^no game action should be accepted$/, async ({ page }) => {
   const move = await harnessCall<unknown>(page, 'move', ['Blue', 'north']);
-  const build = await harnessCall<unknown>(page, 'build', ['Blue', 7, 7]);
+  const build = await harnessCall<unknown>(page, 'build', ['Blue', 3, 3]);
   expect(move).toBeNull();
   expect(build).toBeNull();
   expect(await getState(page)).toBeNull();

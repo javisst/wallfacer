@@ -1,8 +1,11 @@
 import {
+  BOARD_SIZE,
+  START_COLUMN,
   buildWall,
   createGameFromSnapshot,
   createInitialGame,
   cloneSnapshot,
+  getMoveDestination,
   hasPathToRow,
   movePlayer,
   replayHistory,
@@ -29,10 +32,19 @@ export interface FixturePatch {
 
 export type HarnessListener = (state: GameState | null, error: string) => void;
 
+export type ActionFeedbackKind = 'turn' | 'win' | 'blocked-wall' | 'blocked-edge' | 'invalid';
+
+export interface ActionFeedback {
+  kind: ActionFeedbackKind;
+  player: Player;
+  message: string;
+  position?: Position;
+}
+
 const DEFAULT_FIXTURE: GameSnapshot = {
   players: {
-    Blue: { row: 15, column: 7 },
-    Red: { row: 0, column: 7 },
+    Blue: { row: BOARD_SIZE - 1, column: START_COLUMN },
+    Red: { row: 0, column: START_COLUMN },
   },
   walls: [],
   currentPlayer: 'Blue',
@@ -43,6 +55,7 @@ const DEFAULT_FIXTURE: GameSnapshot = {
 export class WallMazeHarness {
   state: GameState | null = null;
   error = '';
+  feedback: ActionFeedback | null = null;
   private fixture: GameSnapshot = createGameFromSnapshot(DEFAULT_FIXTURE).initial;
   private forcedStartingPlayer?: Player;
   private historyBeforeAction: GameState['history'] = [];
@@ -72,6 +85,7 @@ export class WallMazeHarness {
       this.state = decodeGameState(encoded);
       this.fixture = cloneSnapshot(this.state.initial);
       this.error = '';
+      this.feedback = null;
     } catch {
       this.state = null;
       this.error = 'Invalid game state in URL';
@@ -101,6 +115,7 @@ export class WallMazeHarness {
     this.fixture = createGameFromSnapshot(next).initial;
     this.state = createGameFromSnapshot(next);
     this.error = '';
+    this.feedback = null;
     this.syncUrl();
     this.emit();
   }
@@ -117,6 +132,7 @@ export class WallMazeHarness {
     this.state = createInitialGame(startingPlayer ?? this.forcedStartingPlayer);
     this.fixture = cloneSnapshot(this.state.initial);
     this.error = '';
+    this.feedback = null;
     this.syncUrl();
     this.emit();
   }
@@ -133,10 +149,38 @@ export class WallMazeHarness {
     return this.historyBeforeAction;
   }
 
+  getFeedback(): ActionFeedback | null {
+    return this.feedback;
+  }
+
+  private recordFeedback(result: ActionResult, player: Player, position?: Position): void {
+    if (!result.accepted) {
+      const wallBlocked = result.error === 'A wall blocks this cell';
+      const edgeBlocked = result.error === 'Movement cannot wrap around an edge';
+      this.feedback = {
+        kind: wallBlocked ? 'blocked-wall' : edgeBlocked ? 'blocked-edge' : 'invalid',
+        player,
+        message: wallBlocked
+          ? `${player} is blocked by a wall`
+          : edgeBlocked
+            ? `${player} hit the edge of the field`
+            : result.error ?? 'Action not allowed',
+        position,
+      };
+      return;
+    }
+    const winner = result.state.winner;
+    this.feedback = winner
+      ? { kind: 'win', player: winner, message: `${winner} wins!` }
+      : { kind: 'turn', player: result.state.currentPlayer, message: `${result.state.currentPlayer}'s turn` };
+  }
+
   move(player: Player, direction: Direction): ActionResult | null {
     if (!this.state) return null;
     this.historyBeforeAction = this.state.history.map((action) => ({ ...action }));
+    const destination = getMoveDestination(this.state, player, direction);
     const result = movePlayer(this.state, player, direction);
+    this.recordFeedback(result, player, destination);
     if (result.accepted) {
       this.state = result.state;
       this.syncUrl();
@@ -149,6 +193,7 @@ export class WallMazeHarness {
     if (!this.state) return null;
     this.historyBeforeAction = this.state.history.map((action) => ({ ...action }));
     const result = buildWall(this.state, player, { row, column });
+    this.recordFeedback(result, player, { row, column });
     if (result.accepted) {
       this.state = result.state;
       this.syncUrl();

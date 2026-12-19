@@ -1,4 +1,5 @@
-export const BOARD_SIZE = 16;
+export const BOARD_SIZE = 8;
+export const START_COLUMN = Math.floor(BOARD_SIZE / 2) - 1;
 export const PLAYERS = ['Blue', 'Red'] as const;
 
 export type Player = (typeof PLAYERS)[number];
@@ -103,8 +104,8 @@ export function createInitialGame(
   const currentPlayer = startingPlayer ?? (random() < 0.5 ? 'Blue' : 'Red');
   return createGameFromSnapshot({
     players: {
-      Blue: { row: BOARD_SIZE - 1, column: 7 },
-      Red: { row: 0, column: 7 },
+      Blue: { row: BOARD_SIZE - 1, column: START_COLUMN },
+      Red: { row: 0, column: START_COLUMN },
     },
     walls: [],
     currentPlayer,
@@ -124,6 +125,14 @@ export function playerAt(state: GameSnapshot, position: Position): Player | unde
     const candidate = state.players[player];
     return candidate.row === position.row && candidate.column === position.column;
   });
+}
+
+export function getMoveDestination(state: GameSnapshot, player: Player, direction: Direction): Position {
+  const delta = DIRECTION_DELTAS[direction];
+  return {
+    row: state.players[player].row + delta.row,
+    column: state.players[player].column + delta.column,
+  };
 }
 
 export function hasLegalMove(state: GameSnapshot, player: Player): boolean {
@@ -290,11 +299,7 @@ export function movePlayer(
   const turnError = canAct(state, player);
   if (turnError) return rejected(state, turnError);
 
-  const delta = DIRECTION_DELTAS[direction];
-  const destination = {
-    row: state.players[player].row + delta.row,
-    column: state.players[player].column + delta.column,
-  };
+  const destination = getMoveDestination(state, player, direction);
   if (!isInside(destination)) return rejected(state, 'Movement cannot wrap around an edge');
   if (wallAt(state, destination)) return rejected(state, 'A wall blocks this cell');
 

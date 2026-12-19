@@ -9,6 +9,7 @@ Each `.feature` file in this directory is an executable-intent specification for
 - `victory.feature` — home-row victory and end-of-game behavior
 - `controls.feature` — keyboard, on-screen, mouse, and state display
 - `help.feature` — instruction overlay and close behavior
+- `feedback.feature` — blocked-wall feedback and turn announcements
 - `url-state.feature` — compressed state, history, sharing, and malformed input
 
 These features are executed by Playwright-BDD. Run `npx bddgen test` to regenerate the tests after changing a feature file, then run `npx playwright test`.

@@ -17,18 +17,19 @@ Commit and push the verified project to `javisst/wallfacer`.
 | Area | Decision |
 | --- | --- |
 | Platform | Browser-only, static SvelteKit |
-| Board | Logical 16×16 square grid; top-down tiles with isometric-style pixel art |
+| Board | Logical 8×8 square grid with a subtle isometric-style tilt and Bauhaus-inspired presentation |
 | Players | Blue and Red, one character each; characters do not block each other |
-| Start | Blue at row 15, column 7; Red at row 0, column 7; zero-based coordinates |
+| Start | Blue at row 7, column 3; Red at row 0, column 3; zero-based coordinates |
 | Castles | Decorative and outside the playable grid; Blue at the bottom, Red at the top |
-| Victory | Move onto any cell in the opponent's home row: Blue targets row 0, Red targets row 15 |
+| Victory | Move onto any cell in the opponent's home row: Blue targets row 0, Red targets row 7 |
 | Turns | Random starting player; exactly one move or one wall build per turn; no skipping |
 | Movement | One orthogonal step using arrows/WASD or on-screen arrow buttons; no wrapping |
 | Building | Click any eligible empty cell to build one wall in the current player's color |
 | Validity | Every state must preserve at least one path to victory for both players; characters do not obstruct paths |
 | State | Compressed URL containing the complete current state and action history |
-| Presentation | Whole board visible, cozy minimal pixel art, current-player and game-state display |
-| Testing | Playwright with Gherkin integration; feature files in `features/`; no separate unit-test suite |
+| Presentation | Whole board visible, Bauhaus-inspired geometric styling, current-player and action-feedback display |
+| Feedback | Blocked moves show a message and cell highlight with an optional Web Audio BANG; turns are announced visually and audibly |
+| Testing | Oxlint, TypeScript, Playwright with Gherkin integration; feature files in `features/`; no separate unit-test suite |
 
 ## Phases
 
@@ -42,6 +43,7 @@ Commit and push the verified project to `javisst/wallfacer`.
 | Integrate Playwright with Gherkin | Complete |
 | Add minimal playable board visuals | Complete |
 | Verify Apple container workflow | Complete |
+| Resize board to 8×8 and add action feedback | Complete |
 
 ## Errors Encountered
 

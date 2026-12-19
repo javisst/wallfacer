@@ -4,7 +4,7 @@ Feature: Help overlay
   So that I can understand movement, building, and victory
 
   Scenario: Open and close the instruction overlay
-    Given a valid game with Blue at row 15 column 7 and Red at row 0 column 7
+    Given a valid game with Blue at row 7 column 3 and Red at row 0 column 3
     And there are no walls
     And Blue is the current player
     When the help button is clicked

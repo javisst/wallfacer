@@ -7,10 +7,9 @@
 - [x] Write Gherkin specifications in `features/`
 - [x] Add the project task plan and goals
 
-## Next: container verification and visual polish
+## Next
 
-- [ ] Verify the Apple container build/test/startup workflow
-- [ ] Polish the minimal cozy pixel-art presentation
+- [ ] Review and publish the 8×8 Bauhaus and feedback update
 
 ## Completed implementation
 
@@ -23,10 +22,13 @@
 - [x] Implement wall building and occupied-cell validation
 - [x] Implement path-to-victory validation for both players
 - [x] Implement victory detection and end-of-game action rejection
-- [x] Render a minimal 16×16 board with characters, walls, and external castles
+- [x] Render a minimal 8×8 board with characters, walls, and external castles
 - [x] Add keyboard, WASD, on-screen arrow, and click controls
 - [x] Add current-player, turn, wall-count, winner, and copy-URL UI
-- [x] Make every Gherkin scenario pass through Playwright (45/45)
+- [x] Add blocked-wall visual and acoustic feedback plus turn announcements
+- [x] Replace the rain animation with a restrained Bauhaus-inspired style
+- [x] Add Oxlint for TypeScript and an `npm run lint` script
+- [x] Make every Gherkin scenario pass through Playwright (49/49)
 - [x] Verify copied URLs restore the complete state and history
 - [x] Check malformed URLs fail safely
 - [x] Review the behavior against every feature file

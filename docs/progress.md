@@ -45,6 +45,17 @@
 - Verified the containerized UI with Playwright and HTTP requests using Apple container `create` + `start`.
 - Apple container `run --rm` crashes for all tested images; this is a runtime/CLI issue, not an application build failure. The working create/start flow is documented in `README.md`.
 
+## 8×8 Bauhaus and feedback update
+
+- Clarified that the reported movement issue was a stuck knight and turn confusion rather than a reproduced engine defect.
+- Added a middle-crossing regression scenario to guard movement direction and turn switching.
+- Resized the logical board and starting positions to 8×8 with Blue at `(7, 3)` and Red at `(0, 3)`.
+- Removed the rain animation and introduced a restrained Bauhaus-inspired geometric style with bold sans-serif typography.
+- Added blocked-wall and blocked-edge messages, cell highlighting, turn announcements, and optional Web Audio cues.
+- Updated all Gherkin fixtures and Playwright steps for the 8×8 board.
+- Verification: Oxlint, TypeScript, production build, and all 49 Gherkin scenarios pass.
+- Inspected the 8×8 board and blocked-wall feedback screenshots with Playwright.
+
 ## Next
 
-Review the final diff, commit the Wallfacer project, and push to `javisst/wallfacer`.
+Review and publish the 8×8 Bauhaus and feedback update.

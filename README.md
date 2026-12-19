@@ -2,17 +2,18 @@
 
 A quiet, browser-only two-player medieval dream built with Svelte and SvelteKit. Raise walls, guide your knight, and share the exact game through a compressed URL.
 
-> **Status:** playable Wallfacer preview with original SVG pixel art, a tilted board, Help overlay, and a 46-scenario Playwright/Gherkin suite. The production image builds and starts successfully with Apple container.
+> **Status:** playable Wallfacer preview with an 8×8 Bauhaus-inspired board, original SVG pixel art, Help overlay, blocked-move visual and audio feedback, and a 49-scenario Playwright/Gherkin suite. The production image builds and starts successfully with Apple container.
 
 ## Game summary
 
-- 16×16 logical square board, rendered with a subtle isometric-style tilt and original pixel-art SVG details.
-- Blue starts at row 15, column 7; Red starts at row 0, column 7.
+- 8×8 logical square board, rendered with a subtle isometric-style tilt and original pixel-art SVG details.
+- Blue starts at row 7, column 3; Red starts at row 0, column 3.
 - The starting player is random and is stored in the shared state.
 - Each turn is exactly one action: move one orthogonal step or build one wall.
 - Players can share cells; only walls and board edges block movement.
-- Blue wins by reaching any cell in row 0; Red wins by reaching any cell in row 15.
+- Blue wins by reaching any cell in row 0; Red wins by reaching any cell in row 7.
 - Every state must preserve a path to victory for both players.
+- Blocked moves show a visible message and cell highlight with an optional Web Audio BANG; turn changes are also announced.
 - The complete current state and action history are encoded in a compressed, copyable URL.
 - Static SvelteKit output; no backend or server-side game state.
 

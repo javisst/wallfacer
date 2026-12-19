@@ -4,13 +4,13 @@ These are the explicit product decisions captured before implementation.
 
 ## Board and Players
 
-- The logical board is a 16×16 square grid with zero-based `(row, column)` coordinates.
-- Row 0 is the top edge; row 15 is the bottom edge. Column 0 is the left edge; column 15 is the right edge.
-- Blue starts at `(15, 7)` and Red starts at `(0, 7)`.
+- The logical board is an 8×8 square grid with zero-based `(row, column)` coordinates.
+- Row 0 is the top edge; row 7 is the bottom edge. Column 0 is the left edge; column 7 is the right edge.
+- Blue starts at `(7, 3)` and Red starts at `(0, 3)`.
 - Blue's castle is decorative and outside the bottom edge; Red's castle is decorative and outside the top edge.
 - The castles are not playable cells and do not affect movement or pathfinding.
-- Blue wins by moving onto any cell in row 0. Red wins by moving onto any cell in row 15.
-- The whole 16×16 board remains playable, including both home rows.
+- Blue wins by moving onto any cell in row 0. Red wins by moving onto any cell in row 7.
+- The whole 8×8 board remains playable, including both home rows.
 
 ## Turns and Actions
 
@@ -37,9 +37,12 @@ These are the explicit product decisions captured before implementation.
 
 ## Presentation and State
 
-- The board uses top-down square tiles with minimal, cozy pixel art and isometric-style visual depth.
+- The board uses square tiles with a subtle isometric-style tilt and original pixel-art SVG details.
 - The entire board is visible without requiring panning or zooming.
+- The UI uses a restrained Bauhaus-inspired geometric style with bold sans-serif typography and no rain animation.
 - The UI shows the current player, turn number, wall counts, game status or winner, and a copyable URL.
+- Blocked moves show a visible message and highlight the target cell; successful actions announce the next player.
+- Web Audio provides optional blocked-move, turn-change, and win cues.
 - The URL contains a compressed representation of the complete current state and action history.
 - Loading a shared URL restores the same state without requiring a backend.
 

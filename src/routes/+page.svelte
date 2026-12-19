@@ -1,17 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { WallMazeHarness } from '$lib/harness';
-  import { PLAYERS, type Direction, type GameState, type Player, type Wall } from '$lib/game';
+  import { WallMazeHarness, type ActionFeedback } from '$lib/harness';
+  import { BOARD_SIZE, PLAYERS, type ActionResult, type Direction, type GameState, type Player, type Wall } from '$lib/game';
+  import { playSound } from '$lib/sound';
   import Knight from '$lib/components/Knight.svelte';
   import WallArt from '$lib/components/Wall.svelte';
   import Castle from '$lib/components/Castle.svelte';
 
-  const rows = Array.from({ length: 16 }, (_, index) => index);
-  const columns = Array.from({ length: 16 }, (_, index) => index);
+  const rows = Array.from({ length: BOARD_SIZE }, (_, index) => index);
+  const columns = Array.from({ length: BOARD_SIZE }, (_, index) => index);
   let harness: WallMazeHarness | undefined;
   let state: GameState | null = null;
   let error = '';
   let helpOpen = false;
+  let feedback: ActionFeedback | null = null;
 
   type BoardCell = {
     row: number;
@@ -42,6 +44,7 @@
     const unsubscribe = instance.subscribe((nextState, nextError) => {
       state = nextState;
       error = nextError;
+      feedback = instance.getFeedback();
     });
     (window as Window & { __wallMaze?: WallMazeHarness }).__wallMaze = instance;
     return () => {
@@ -50,8 +53,27 @@
     };
   });
 
+  function playCue(result: ActionResult | null | undefined): void {
+    if (!result) return;
+    if (!result.accepted) {
+      playSound('blocked');
+      return;
+    }
+    if (result.state.winner) {
+      playSound('win');
+      return;
+    }
+    playSound('turn');
+  }
+
   function move(direction: Direction): void {
-    if (!helpOpen) harness?.moveCurrent(direction);
+    if (helpOpen || !harness) return;
+    playCue(harness.moveCurrent(direction));
+  }
+
+  function buildCell(row: number, column: number): void {
+    if (helpOpen || !harness) return;
+    playCue(harness.clickCell(row, column));
   }
 
   function keydown(event: KeyboardEvent): void {
@@ -88,16 +110,21 @@
     ].filter(Boolean);
     return `Row ${cell.row}, column ${cell.column}${contents.length ? `: ${contents.join(', ')}` : ': empty'}`;
   }
+
+  function isBlockedCell(cell: BoardCell): boolean {
+    return feedback?.kind === 'blocked-wall'
+      && feedback.position?.row === cell.row
+      && feedback.position?.column === cell.column;
+  }
 </script>
 
 <svelte:window on:keydown={keydown} />
 
 <svelte:head>
-  <title>Wallfacer — a forgotten road</title>
+  <title>Wallfacer — 8×8</title>
   <meta name="description" content="A quiet two-player wall and knight game." />
 </svelte:head>
 
-<div class="rain" aria-hidden="true"></div>
 <main>
   <header class="masthead">
     <div>
@@ -122,12 +149,28 @@
 
   {#if state}
     <section class="status" aria-label="Game state">
-      <div data-testid="current-player">Current player: {state.currentPlayer}</div>
+      <div class="turn-indicator" data-testid="turn-indicator" data-player={state.currentPlayer}>
+        <span class="turn-dot" aria-hidden="true"></span>
+        <div data-testid="current-player">Current player: {state.currentPlayer}</div>
+      </div>
       <div data-testid="turn-count">Turn: {state.turnCount}</div>
       <div data-testid="wall-count-blue">Blue walls: {wallCount('Blue')}</div>
       <div data-testid="wall-count-red">Red walls: {wallCount('Red')}</div>
       {#if state.winner}<div data-testid="winner">Winner: {state.winner}</div>{/if}
     </section>
+
+    {#if feedback}
+      <div
+        class="action-feedback"
+        data-testid="action-feedback"
+        data-kind={feedback.kind}
+        data-player={feedback.player}
+        role="status"
+        aria-live="polite"
+      >
+        {feedback.message}
+      </div>
+    {/if}
 
     <section class="game-area" aria-label="Wallfacer game">
       <div class="castle castle-red" data-testid="castle-red" data-outside="true">
@@ -139,9 +182,10 @@
         <div
           class="board"
           data-testid="board"
-          data-rows="16"
-          data-columns="16"
-          aria-label="16 by 16 mechanics board"
+          data-rows={BOARD_SIZE}
+          data-columns={BOARD_SIZE}
+          aria-label={`${BOARD_SIZE} by ${BOARD_SIZE} mechanics board`}
+          style={`grid-template-columns: repeat(${BOARD_SIZE}, minmax(0, 1fr))`}
         >
           {#each cells as cell}
             <button
@@ -150,13 +194,14 @@
               class:wall-blue={cell.wall?.color === 'Blue'}
               class:wall-red={cell.wall?.color === 'Red'}
               class:shared={cell.players.length > 1}
+              class:blocked={isBlockedCell(cell)}
               data-testid={`cell-${cell.row}-${cell.column}`}
               data-row={cell.row}
               data-column={cell.column}
               data-wall={cell.wall?.color ?? ''}
               data-players={cell.players.join(',')}
               aria-label={cellDescription(cell)}
-              on:click={() => harness?.clickCell(cell.row, cell.column)}
+              on:click={() => buildCell(cell.row, cell.column)}
             >
               {#if cell.wall}
                 <WallArt player={cell.wall.color} />
@@ -214,8 +259,8 @@
         <li><strong>Build</strong> by clicking any empty cell. Your wall takes that player's color.</li>
         <li><strong>Win</strong> by moving onto any cell of the enemy's home row.</li>
       </ul>
-      <p class="help-note">Walls block both knights. Every accepted wall must leave both players a path to victory. Copy the URL to share the exact game, including its history.</p>
-      <button type="button" class="help-done" on:click={() => (helpOpen = false)}>Back to the rain</button>
+      <p class="help-note">A wall collision plays a BANG and flashes the cell. The turn indicator shows whose action comes next. Copy the URL to share the exact game, including its history.</p>
+      <button type="button" class="help-done" on:click={() => (helpOpen = false)}>Back to the game</button>
     </div>
   </div>
 {/if}
@@ -224,31 +269,16 @@
   :global(body) {
     margin: 0;
     min-height: 100vh;
-    background:
-      radial-gradient(circle at 50% -10%, #26383d 0, transparent 42%),
-      linear-gradient(180deg, #111e25 0%, #0c151b 100%);
-    color: #d8cfb9;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: #f4f1e8;
+    color: #171717;
+    font-family: Arial, Helvetica, sans-serif;
   }
 
   :global(button) {
     font: inherit;
   }
 
-  .rain {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: .18;
-    background-image: repeating-linear-gradient(105deg, transparent 0 18px, #a7b4b3 19px, transparent 20px 37px);
-    background-size: 80px 80px;
-    animation: rain-fall 1.8s linear infinite;
-  }
-
   main {
-    position: relative;
-    z-index: 1;
     width: min(96vw, 1060px);
     margin: 0 auto;
     padding: 28px 24px 40px;
@@ -261,41 +291,46 @@
     gap: 20px;
     max-width: 900px;
     margin: 0 auto 22px;
+    padding-bottom: 18px;
+    border-bottom: 4px solid #171717;
   }
 
   .eyebrow {
     margin: 0 0 8px;
-    color: #8fa3a5;
-    font-size: .68rem;
-    letter-spacing: .18em;
+    color: #2563eb;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .16em;
     text-transform: uppercase;
   }
 
   h1 {
     margin: 0;
-    color: #d8c9a8;
-    font-family: Georgia, 'Times New Roman', serif;
+    color: #171717;
+    font-family: 'Arial Black', Arial, Helvetica, sans-serif;
     font-size: clamp(2.8rem, 7vw, 5rem);
-    font-weight: 400;
-    letter-spacing: .08em;
-    line-height: .95;
-    text-shadow: 3px 3px 0 #091116;
+    font-weight: 900;
+    letter-spacing: -.04em;
+    line-height: .9;
+    text-transform: uppercase;
   }
 
   .tagline {
     max-width: 520px;
     margin: 14px 0 0;
-    color: #9ba9a6;
-    font-size: .82rem;
-    line-height: 1.6;
+    color: #4b5563;
+    font-size: .86rem;
+    line-height: 1.5;
   }
 
   .help-button {
     flex: 0 0 auto;
-    padding: 8px 12px;
-    border: 1px solid #6f7f7c;
-    background: #17262c;
-    color: #d8c9a8;
+    padding: 9px 13px;
+    border: 2px solid #171717;
+    background: #f2c14e;
+    color: #171717;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 #171717;
     cursor: pointer;
   }
 
@@ -305,29 +340,91 @@
     width: 18px;
     height: 18px;
     margin-left: 5px;
-    border: 1px solid #8fa3a5;
+    border: 2px solid #171717;
     border-radius: 50%;
   }
 
   .help-button:hover,
   .help-button:focus-visible {
-    background: #2b3d42;
-    outline: 2px solid #c49a5a;
+    background: #171717;
+    color: #f4f1e8;
+    outline: 3px solid #2563eb;
     outline-offset: 2px;
   }
 
   .status {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 8px 20px;
+    gap: 10px 20px;
     max-width: 900px;
-    margin: 0 auto 18px;
+    margin: 0 auto 16px;
     padding: 10px 0;
-    border-top: 1px solid #34464a;
-    border-bottom: 1px solid #34464a;
-    color: #b7c0b5;
-    font-size: .78rem;
+    border-top: 2px solid #171717;
+    border-bottom: 2px solid #171717;
+    color: #171717;
+    font-size: .82rem;
+    font-weight: 700;
+  }
+
+  .turn-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 2px solid #171717;
+    background: #fff;
+  }
+
+  .turn-indicator[data-player='Blue'] {
+    background: #dbeafe;
+  }
+
+  .turn-indicator[data-player='Red'] {
+    background: #fee2e2;
+  }
+
+  .turn-dot {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #171717;
+    border-radius: 50%;
+    background: #2563eb;
+  }
+
+  .turn-indicator[data-player='Red'] .turn-dot {
+    background: #dc2626;
+  }
+
+  .action-feedback {
+    max-width: 900px;
+    margin: 0 auto 16px;
+    padding: 10px 12px;
+    border: 2px solid #171717;
+    background: #fff;
+    color: #171717;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .action-feedback[data-kind='blocked-wall'],
+  .action-feedback[data-kind='blocked-edge'] {
+    border-color: #dc2626;
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .action-feedback[data-kind='turn'] {
+    border-color: #2563eb;
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .action-feedback[data-kind='win'] {
+    border-color: #d97706;
+    background: #fef3c7;
+    color: #92400e;
   }
 
   .game-area {
@@ -341,24 +438,25 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #aeb8ad;
-    font-size: .68rem;
-    letter-spacing: .12em;
+    color: #171717;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
     text-transform: uppercase;
   }
 
   .castle-red {
-    color: #c58a7d;
+    color: #b91c1c;
   }
 
   .castle-blue {
-    color: #8fb2c1;
+    color: #1d4ed8;
   }
 
   :global(.castle-art) {
     width: 76px;
     height: 58px;
-    filter: drop-shadow(3px 4px 0 #091116);
+    filter: drop-shadow(3px 3px 0 #171717);
   }
 
   .board-stage {
@@ -366,20 +464,19 @@
     align-items: center;
     justify-content: center;
     width: min(90vw, 700px);
-    height: min(66vw, 480px);
+    height: min(62vw, 430px);
     perspective: 1200px;
   }
 
   .board {
     display: grid;
-    grid-template-columns: repeat(16, minmax(0, 1fr));
-    width: min(76vw, 540px);
+    width: min(78vw, 560px);
     aspect-ratio: 1;
     overflow: hidden;
-    border: 3px solid #77817a;
-    background: #26343a;
-    box-shadow: 18px 24px 0 #091116, 0 20px 35px #0008;
-    transform: rotateX(54deg) rotateZ(-12deg);
+    border: 3px solid #171717;
+    background: #d6d3c8;
+    box-shadow: 12px 12px 0 #171717;
+    transform: rotateX(42deg) rotateZ(-8deg);
     transform-origin: center;
     transform-style: preserve-3d;
   }
@@ -392,50 +489,60 @@
     min-width: 0;
     min-height: 0;
     padding: 0;
-    border: 1px solid #2b3a3e;
-    background: #53605a;
-    color: #d8cfb9;
+    border: 1px solid #171717;
+    background: #f8f5ec;
+    color: #171717;
     cursor: pointer;
     line-height: 1;
     transform: translateZ(1px);
   }
 
   .cell:nth-child(even) {
-    background: #4b5954;
+    background: #e8e4d8;
   }
 
   .cell:hover,
   .cell:focus-visible {
     z-index: 2;
-    background: #68736a;
-    outline: 2px solid #c49a5a;
-    outline-offset: -2px;
+    background: #f2c14e;
+    outline: 3px solid #2563eb;
+    outline-offset: -3px;
   }
 
-  .cell.wall-blue,
+  .cell.wall-blue {
+    background: #bfdbfe;
+  }
+
   .cell.wall-red {
-    background: #34474e;
+    background: #fecaca;
+  }
+
+  .cell.blocked {
+    z-index: 3;
+    outline: 4px solid #dc2626;
+    outline-offset: -4px;
+    animation: wall-bang .3s ease 1;
   }
 
   :global(.wall-art) {
-    width: 92%;
-    height: 92%;
-    filter: drop-shadow(2px 3px 0 #0b1216);
+    width: 82%;
+    height: 82%;
+    filter: drop-shadow(2px 2px 0 #171717);
   }
 
   :global(.knight) {
-    width: 82%;
-    height: 82%;
+    width: 76%;
+    height: 76%;
     overflow: visible;
-    filter: drop-shadow(2px 3px 0 #0b1216);
+    filter: drop-shadow(2px 2px 0 #171717);
   }
 
   :global(.cell.shared .knight) {
-    width: 62%;
+    width: 58%;
   }
 
   :global(.cell.shared .knight + .knight) {
-    margin-left: -18%;
+    margin-left: -16%;
   }
 
   .controls,
@@ -453,19 +560,26 @@
 
   .controls button,
   .secondary-controls button {
-    padding: 8px 12px;
-    border: 1px solid #5f6d68;
-    background: #1d2b31;
-    color: #d8c9a8;
+    padding: 9px 14px;
+    border: 2px solid #171717;
+    background: #171717;
+    color: #f4f1e8;
+    font-weight: 700;
     cursor: pointer;
+  }
+
+  .secondary-controls button {
+    background: #fff;
+    color: #171717;
   }
 
   .controls button:hover,
   .secondary-controls button:hover,
   .controls button:focus-visible,
   .secondary-controls button:focus-visible {
-    background: #33454a;
-    outline: 2px solid #c49a5a;
+    background: #f2c14e;
+    color: #171717;
+    outline: 3px solid #2563eb;
     outline-offset: 2px;
   }
 
@@ -476,40 +590,40 @@
     display: grid;
     place-items: center;
     padding: 20px;
-    background: #071016d9;
-    backdrop-filter: blur(3px);
+    background: #17171799;
+    backdrop-filter: blur(2px);
   }
 
   .help-panel {
     position: relative;
     width: min(100%, 430px);
     padding: 24px;
-    border: 3px solid #77817a;
-    background: #d8c9a8;
-    box-shadow: 8px 8px 0 #091116;
-    color: #243238;
+    border: 3px solid #171717;
+    background: #f4f1e8;
+    box-shadow: 10px 10px 0 #171717;
+    color: #171717;
     line-height: 1.5;
   }
 
   .help-panel .eyebrow {
-    color: #6b624e;
+    color: #2563eb;
   }
 
   .help-panel h2 {
     margin: 0 0 12px;
-    color: #243238;
-    font-family: Georgia, 'Times New Roman', serif;
+    color: #171717;
+    font-family: 'Arial Black', Arial, Helvetica, sans-serif;
     font-size: 1.65rem;
-    font-weight: 400;
+    font-weight: 900;
   }
 
   .help-panel p,
   .help-panel li {
-    font-size: .82rem;
+    font-size: .86rem;
   }
 
   .help-panel ul {
-    padding-left: 18px;
+    padding-left: 20px;
   }
 
   .help-panel li + li {
@@ -518,8 +632,8 @@
 
   .help-note {
     padding-top: 10px;
-    border-top: 1px solid #a99b7d;
-    color: #5b5142;
+    border-top: 2px solid #171717;
+    color: #4b5563;
   }
 
   .help-close {
@@ -529,29 +643,32 @@
     padding: 0 4px;
     border: 0;
     background: transparent;
-    color: #243238;
+    color: #171717;
     font-size: 1.5rem;
     cursor: pointer;
   }
 
   .help-done {
     padding: 8px 12px;
-    border: 1px solid #243238;
-    background: #243238;
-    color: #d8c9a8;
+    border: 2px solid #171717;
+    background: #171717;
+    color: #f4f1e8;
+    font-weight: 700;
     cursor: pointer;
   }
 
   .help-done:hover,
   .help-done:focus-visible,
   .help-close:focus-visible {
-    outline: 2px solid #8e332d;
+    background: #f2c14e;
+    color: #171717;
+    outline: 3px solid #2563eb;
     outline-offset: 2px;
   }
 
-  @keyframes rain-fall {
-    from { background-position: 0 0; }
-    to { background-position: -37px 80px; }
+  @keyframes wall-bang {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.35); }
   }
 
   @media (max-width: 600px) {
@@ -568,12 +685,12 @@
     }
 
     .tagline {
-      font-size: .74rem;
+      font-size: .78rem;
     }
 
     .status {
-      gap: 6px 12px;
-      font-size: .7rem;
+      gap: 6px 10px;
+      font-size: .72rem;
     }
 
     .board-stage {
@@ -582,8 +699,8 @@
     }
 
     .board {
-      width: 82vw;
-      box-shadow: 10px 14px 0 #091116, 0 15px 25px #0008;
+      width: 84vw;
+      box-shadow: 8px 8px 0 #171717;
     }
 
     :global(.castle-art) {
@@ -592,7 +709,7 @@
     }
 
     .castle {
-      font-size: .6rem;
+      font-size: .62rem;
     }
 
     .controls,
@@ -603,7 +720,7 @@
     .controls button,
     .secondary-controls button {
       padding: 7px 9px;
-      font-size: .72rem;
+      font-size: .75rem;
     }
 
     .help-panel {
@@ -612,7 +729,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .rain {
+    .cell.blocked {
       animation: none;
     }
   }
