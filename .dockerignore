@@ -1,0 +1,10 @@
+node_modules
+build
+.svelte-kit
+.features-gen
+test-results
+playwright-report
+.git
+.pi
+test.png
+*.log

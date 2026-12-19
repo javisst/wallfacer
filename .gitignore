@@ -1,0 +1,8 @@
+.pi/
+node_modules/
+.svelte-kit/
+playwright-report/
+test-results/
+.features-gen/
+build/
+test.png

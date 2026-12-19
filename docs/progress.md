@@ -1,0 +1,50 @@
+# Progress Log
+
+## Specification capture
+
+- Inspected the repository: it contains only an uncommitted placeholder `Dockerfile` and Git metadata; there are no existing commits or application files to preserve.
+- Clarified and recorded the board layout, exact starting cells, victory rows, movement, wall building, path validity, character collision, projection, state sharing, and testing approach.
+- Attempted to initialize the external planning helper, but it failed because no pi-memory-md local path is configured.
+- Fallback: created repo-local planning documents in `docs/`.
+
+## Gherkin specifications
+
+- Wrote feature files for setup, movement, wall building, path validity, victory, controls, and URL state.
+- Added explicit scenarios for sealing either player, shared cells, home-row walls, rejected actions, and history round-trips.
+- Added the repository README, TODO list, feature index, and specification-driven test workflow.
+
+## Specification review
+
+- Reviewed all decisions against the feature files and project documentation.
+- Added an explicit compressed-URL-state scenario.
+- Validated basic Gherkin structure for 32 scenarios across 7 feature files.
+- Confirmed that no SvelteKit or Playwright scaffold has been added yet.
+- Added `.gitignore` for tool metadata and future generated application/test output.
+
+## Minimal playable preview
+
+- Scaffolded static SvelteKit with TypeScript mechanics and compressed URL state.
+- Added Playwright-BDD step definitions and a browser harness for the Gherkin scenarios.
+- Replaced the coordinate-only grid with a minimal CSS board, colored wall blocks, emoji player markers, castles, and controls.
+- Captured and inspected full-page Playwright screenshots; both players and the complete board are visible.
+- Verification: `npm run check` passed, `npm run build` passed, and `npx playwright test` passed all 45 scenarios.
+- Fixed the remaining test-step type mismatch by converting board dimensions to strings; no feature specifications were changed.
+- The host dev server is running at `http://localhost:5173/`.
+- Apple container bind-mount verification was attempted but failed; container-specific verification remains pending.
+
+## Wallfacer visual and container pass
+
+- Renamed the project to Wallfacer and added the rainy medieval visual direction.
+- Added original SVG pixel-art knights with distinct swords, brick wall art, and stone castles with warm windows.
+- Added a restrained isometric-style board tilt and a Help button with an instruction overlay.
+- Added `features/help.feature` and Playwright steps for opening and closing Help.
+- Verified `npm run check`, `npm run lint` (Oxlint), `npm run build`, and all 46 Gherkin scenarios.
+- Inspected board, wall, and Help screenshots with Playwright.
+- Replaced the placeholder Dockerfile with a multi-stage Node build and nginx static server.
+- Built the image from both the repo and a clean temporary context.
+- Verified the containerized UI with Playwright and HTTP requests using Apple container `create` + `start`.
+- Apple container `run --rm` crashes for all tested images; this is a runtime/CLI issue, not an application build failure. The working create/start flow is documented in `README.md`.
+
+## Next
+
+Review the final diff, commit the Wallfacer project, and push to `javisst/wallfacer`.

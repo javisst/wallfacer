@@ -1,0 +1,30 @@
+{
+  "name": "wallfacer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && tsc --noEmit",
+    "lint": "oxlint .",
+    "test:e2e": "bddgen test && playwright test",
+    "test:e2e:update": "bddgen test && playwright test"
+  },
+  "dependencies": {
+    "lz-string": "^1.5.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@sveltejs/adapter-static": "3.0.11",
+    "@sveltejs/kit": "2.70.4",
+    "@sveltejs/vite-plugin-svelte": "6.2.4",
+    "@types/lz-string": "^1.5.0",
+    "oxlint": "^1.98.0",
+    "playwright-bdd": "9.2.1",
+    "svelte": "5.46.4",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}
