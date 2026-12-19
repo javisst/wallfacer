@@ -10,6 +10,7 @@ type HarnessMethod = (...args: any[]) => any;
 
 const activePages = new WeakMap<BrowserContext, Page>();
 const copiedUrls = new WeakMap<BrowserContext, string>();
+const initialCellSizes = new WeakMap<BrowserContext, { width: number; height: number }>();
 
 function activePage(page: Page): Page {
   return activePages.get(page.context()) ?? page;
@@ -201,7 +202,36 @@ Step(/^a URL with malformed game state is opened$/, async ({ page }) => {
   await active.goto('/?state=not-a-valid-state');
 });
 
-Step(/^the board should have (\d+) rows and (\d+) columns$/, async ({ page }, rows: string, columns: string) => {
+Step(/^the board should be flat$/, async ({ page }) => {
+  const active = await ensureHarness(page);
+  const transform = await active.getByTestId('board').evaluate((element) => getComputedStyle(element).transform);
+  expect(transform).toBe('none');
+});
+
+Step(/^the grass cells should keep their size$/, async ({ page }) => {
+  const active = await ensureHarness(page);
+  const cells = active.locator('[data-testid^="cell-"]');
+  const sizes = await cells.evaluateAll((elements) => elements.map((element) => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  }));
+  expect(sizes.length).toBe(64);
+  const first = sizes[0];
+  for (const size of sizes) {
+    expect(Math.abs(size.width - first.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(size.height - first.height)).toBeLessThanOrEqual(1);
+  }
+  const context = active.context();
+  const initial = initialCellSizes.get(context);
+  if (initial) {
+    expect(Math.abs(first.width - initial.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(first.height - initial.height)).toBeLessThanOrEqual(1);
+  } else {
+    initialCellSizes.set(context, first);
+  }
+});
+
+Step(/^the board should have (\d+) rows and (\d+) columns$/,  async ({ page }, rows: string, columns: string) => {
   const active = await ensureHarness(page);
   const state = await getState(active);
   expect(state?.boardSize).toBe(Number(rows));

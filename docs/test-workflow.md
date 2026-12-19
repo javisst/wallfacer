@@ -2,30 +2,85 @@
 
 ## Source of truth
 
-The `.feature` files in `features/` describe the intended behavior. Playwright provides the browser runner and Gherkin integration will connect those scenarios to step definitions.
+The `.feature` files in `features/` describe the intended behavior. They use **Gherkin** syntax (`Feature`, `Scenario`, `Given`, `When`, `Then`, and `And`).
 
-The initial phase does not include a separate unit-test suite.
+**Playwright-BDD** connects those Gherkin scenarios to **Playwright**. Gherkin itself is not a browser test runner: `bddgen` converts the feature files into Playwright tests, and the step definitions in `tests/steps/steps.ts` connect each sentence to browser actions and assertions.
 
-## Planned structure
+## Project structure
 
-- `features/*.feature` — behavior specifications
-- `tests/steps/` — planned Playwright/Gherkin step definitions
-- `tests/fixtures/` — planned reusable browser fixtures, if needed
-- `playwright.config.*` — planned browser test configuration
+- `features/*.feature` — Gherkin behavior specifications
+- `tests/steps/steps.ts` — Playwright-BDD step definitions
+- `.features-gen/` — generated Playwright test files; do not edit these manually
+- `playwright.config.ts` — browser runner configuration
 
-These paths are plans, not claims that the test runner exists yet.
+## Generate and run tests
 
-## Red–green–refactor loop
+Run the complete specification suite:
 
-1. **Write or update a Gherkin scenario** for the behavior being delivered.
-2. **Add the corresponding Playwright step definitions** so the scenario is executable.
-3. **Run the scenarios** and confirm the new scenario fails for the expected missing behavior.
-4. **Implement the smallest change** needed to make that scenario pass.
-5. **Run the full feature suite** and check for regressions.
-6. **Refactor** without changing the specified behavior.
-7. **Repeat** with the next scenario.
+```bash
+npm run test:e2e
+```
 
-Once the project is scaffolded, the intended test command will be defined in `package.json` and documented here. No test command is claimed to work in the current specification-only repository.
+That command runs:
+
+```bash
+bddgen test && playwright test
+```
+
+You can also run the steps separately:
+
+```bash
+# Regenerate Playwright tests after editing a .feature file
+npx bddgen test
+
+# Run all generated Playwright tests
+npx playwright test
+
+# Run one generated feature file
+npx playwright test .features-gen/features/movement.feature.spec.js
+
+# Run scenarios matching a name
+npx playwright test -g "Moving through the middle"
+```
+
+## Watch and slow down the tests
+
+Playwright can show the browser while tests run. Use one worker so you can follow each action easily:
+
+```bash
+npx playwright test --headed --workers=1
+```
+
+For a slowed-down run, set `PLAYWRIGHT_SLOW_MO` to the number of milliseconds to add to Playwright operations:
+
+```bash
+PLAYWRIGHT_SLOW_MO=300 npx playwright test --headed --workers=1
+```
+
+For the Playwright Inspector, which opens a visible browser and lets you inspect steps:
+
+```bash
+npx playwright test --debug
+```
+
+You can also record a trace for later inspection:
+
+```bash
+npx playwright test --trace on
+npx playwright show-trace test-results/<test-directory>/trace.zip
+```
+
+## Other useful checks
+
+```bash
+npm run lint
+npm run check
+npm run build
+```
+
+- `npm run lint` runs Oxlint, the Rust-based JavaScript/TypeScript linter.
+- `npm run check` runs SvelteKit synchronization and TypeScript checking.
+- `npm run build` creates the static site in `build/`.
 
 ## Rule changes
 
@@ -39,3 +94,4 @@ When a rule changes, update the relevant feature file and its step definitions t
 - Victory works on every cell of the opponent's home row.
 - A copied URL restores positions, walls, current player, turn count, and ordered history.
 - Loading a URL never rerolls the random starting player.
+- The board remains flat, and grass cells keep the same dimensions when walls and knights are added.

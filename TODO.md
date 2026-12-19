@@ -7,9 +7,13 @@
 - [x] Write Gherkin specifications in `features/`
 - [x] Add the project task plan and goals
 
-## Next
+## Completed follow-up
 
-- [ ] Review and publish the 8×8 Bauhaus and feedback update
+- [x] Remove the isometric transform and keep all grass cells the same size
+- [x] Add colored raised wall and knight artwork
+- [x] Add the GitHub Pages deployment workflow and `/wallfacer` base path
+- [x] Document BDD generation, Playwright execution, and slowed-down testing
+- [x] Make every Gherkin scenario pass through Playwright (50/50)
 
 ## Completed implementation
 
@@ -28,7 +32,7 @@
 - [x] Add blocked-wall visual and acoustic feedback plus turn announcements
 - [x] Replace the rain animation with a restrained Bauhaus-inspired style
 - [x] Add Oxlint for TypeScript and an `npm run lint` script
-- [x] Make every Gherkin scenario pass through Playwright (49/49)
+- [x] Review and publish the flat grass board and GitHub Pages update
 - [x] Verify copied URLs restore the complete state and history
 - [x] Check malformed URLs fail safely
 - [x] Review the behavior against every feature file

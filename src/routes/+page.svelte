@@ -185,7 +185,7 @@
           data-rows={BOARD_SIZE}
           data-columns={BOARD_SIZE}
           aria-label={`${BOARD_SIZE} by ${BOARD_SIZE} mechanics board`}
-          style={`grid-template-columns: repeat(${BOARD_SIZE}, minmax(0, 1fr))`}
+          style={`grid-template-columns: repeat(${BOARD_SIZE}, minmax(0, 1fr)); grid-template-rows: repeat(${BOARD_SIZE}, minmax(0, 1fr))`}
         >
           {#each cells as cell}
             <button
@@ -203,12 +203,14 @@
               aria-label={cellDescription(cell)}
               on:click={() => buildCell(cell.row, cell.column)}
             >
-              {#if cell.wall}
-                <WallArt player={cell.wall.color} />
-              {/if}
-              {#each cell.players as player}
-                <Knight {player} />
-              {/each}
+              <span class="cell-art" aria-hidden="true">
+                {#if cell.wall}
+                  <WallArt player={cell.wall.color} />
+                {/if}
+                {#each cell.players as player}
+                  <Knight {player} />
+                {/each}
+              </span>
             </button>
           {/each}
         </div>
@@ -464,41 +466,71 @@
     align-items: center;
     justify-content: center;
     width: min(90vw, 700px);
-    height: min(62vw, 430px);
-    perspective: 1200px;
+    padding: 12px 0 24px;
   }
 
   .board {
     display: grid;
     width: min(78vw, 560px);
     aspect-ratio: 1;
-    overflow: hidden;
+    overflow: visible;
     border: 3px solid #171717;
-    background: #d6d3c8;
+    background-color: #9fbf6a;
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0 9px, rgba(39, 92, 45, .08) 10px, transparent 11px 18px),
+      repeating-linear-gradient(0deg, transparent 0 13px, rgba(255, 255, 255, .08) 14px, transparent 15px 26px);
     box-shadow: 12px 12px 0 #171717;
-    transform: rotateX(42deg) rotateZ(-8deg);
-    transform-origin: center;
-    transform-style: preserve-3d;
   }
 
   .cell {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
     min-width: 0;
     min-height: 0;
     padding: 0;
-    border: 1px solid #171717;
-    background: #f8f5ec;
+    border: 1px solid rgba(23, 23, 23, .45);
+    background: #b7d88a;
     color: #171717;
     cursor: pointer;
     line-height: 1;
-    transform: translateZ(1px);
+    overflow: visible;
+  }
+
+  .cell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .28;
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0 7px, rgba(39, 92, 45, .18) 8px, transparent 9px 14px),
+      repeating-linear-gradient(0deg, transparent 0 11px, rgba(255, 255, 255, .12) 12px, transparent 13px 22px);
+  }
+
+  .cell-art {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    pointer-events: none;
+    transform: translateY(-4px);
+  }
+
+  .cell-art :global(svg) {
+    width: 82%;
+    height: 82%;
+    flex: 0 0 auto;
+    filter: drop-shadow(2px 4px 0 rgba(23, 23, 23, .45));
   }
 
   .cell:nth-child(even) {
-    background: #e8e4d8;
+    background: #a9c97f;
   }
 
   .cell:hover,
@@ -510,11 +542,11 @@
   }
 
   .cell.wall-blue {
-    background: #bfdbfe;
+    background: #93c5fd;
   }
 
   .cell.wall-red {
-    background: #fecaca;
+    background: #fca5a5;
   }
 
   .cell.blocked {
@@ -524,25 +556,12 @@
     animation: wall-bang .3s ease 1;
   }
 
-  :global(.wall-art) {
-    width: 82%;
-    height: 82%;
-    filter: drop-shadow(2px 2px 0 #171717);
-  }
-
-  :global(.knight) {
-    width: 76%;
-    height: 76%;
-    overflow: visible;
-    filter: drop-shadow(2px 2px 0 #171717);
-  }
-
-  :global(.cell.shared .knight) {
+  .cell.shared .cell-art :global(.knight) {
     width: 58%;
   }
 
-  :global(.cell.shared .knight + .knight) {
-    margin-left: -16%;
+  .cell.shared .cell-art :global(.knight + .knight) {
+    margin-left: -12%;
   }
 
   .controls,
@@ -695,7 +714,7 @@
 
     .board-stage {
       width: 96vw;
-      height: 62vw;
+      padding: 8px 0 20px;
     }
 
     .board {

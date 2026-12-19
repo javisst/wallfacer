@@ -8,6 +8,7 @@ Each `.feature` file in this directory is an executable-intent specification for
 - `validity.feature` — path-preserving builds for both players
 - `victory.feature` — home-row victory and end-of-game behavior
 - `controls.feature` — keyboard, on-screen, mouse, and state display
+- `board-presentation.feature` — flat grass board and stable cell sizes
 - `help.feature` — instruction overlay and close behavior
 - `feedback.feature` — blocked-wall feedback and turn announcements
 - `url-state.feature` — compressed state, history, sharing, and malformed input

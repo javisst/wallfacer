@@ -3,8 +3,8 @@
 
   export let player: Player;
 
-  $: accent = player === 'Blue' ? '#6f9fb5' : '#b56f64';
-  $: cape = player === 'Blue' ? '#294b5c' : '#623b3a';
+  $: accent = player === 'Blue' ? '#2563eb' : '#dc2626';
+  $: cape = player === 'Blue' ? '#1e4f8a' : '#9f3434';
 </script>
 
 <svg

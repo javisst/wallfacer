@@ -12,6 +12,9 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:5173',
     browserName: 'chromium',
     headless: true,
+    launchOptions: {
+      slowMo: Number(process.env.PLAYWRIGHT_SLOW_MO ?? 0),
+    },
     permissions: ['clipboard-read', 'clipboard-write'],
   },
   webServer: {

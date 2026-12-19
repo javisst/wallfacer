@@ -2,11 +2,11 @@
 
 A quiet, browser-only two-player medieval dream built with Svelte and SvelteKit. Raise walls, guide your knight, and share the exact game through a compressed URL.
 
-> **Status:** playable Wallfacer preview with an 8×8 Bauhaus-inspired board, original SVG pixel art, Help overlay, blocked-move visual and audio feedback, and a 49-scenario Playwright/Gherkin suite. The production image builds and starts successfully with Apple container.
+> **Status:** playable Wallfacer preview with an 8×8 flat grass board, original SVG pixel art, Help overlay, blocked-move visual and audio feedback, and a 50-scenario Playwright/Gherkin suite. The production image builds and starts successfully with Apple container.
 
 ## Game summary
 
-- 8×8 logical square board, rendered with a subtle isometric-style tilt and original pixel-art SVG details.
+- 8×8 logical square board with a flat grass field and original pixel-art SVG details.
 - Blue starts at row 7, column 3; Red starts at row 0, column 3.
 - The starting player is random and is stored in the shared state.
 - Each turn is exactly one action: move one orthogonal step or build one wall.
@@ -37,8 +37,20 @@ npm run dev
 npm run check
 npm run lint
 npm run build
-npx playwright test
+npm run test:e2e
 ```
+
+## GitHub Pages
+
+The repository includes a GitHub Actions workflow at `.github/workflows/deploy-pages.yml`. It builds the static site with `BASE_PATH=/wallfacer` and deploys it to GitHub Pages.
+
+After pushing to `main`, GitHub Pages can serve the app at:
+
+```text
+https://javisst.github.io/wallfacer/
+```
+
+Enable **GitHub Pages → Build and deployment → GitHub Actions** in the repository settings if it is not already enabled.
 
 ## Container
 

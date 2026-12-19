@@ -56,6 +56,16 @@
 - Verification: Oxlint, TypeScript, production build, and all 49 Gherkin scenarios pass.
 - Inspected the 8×8 board and blocked-wall feedback screenshots with Playwright.
 
+## Flat grass board and GitHub Pages
+
+- Removed the board's isometric transform and perspective completely.
+- Added explicit grid rows and columns so all 64 grass cells keep identical dimensions when walls and knights are added.
+- Moved wall and knight SVGs into an absolutely positioned art layer with colored artwork, shadows, and slight fake-3D elevation.
+- Added a GitHub Pages workflow using `BASE_PATH=/wallfacer` and the static `build/` output.
+- Added `PLAYWRIGHT_SLOW_MO` support and documented headed, debug, trace, and slowed-down test commands in `docs/test-workflow.md`.
+- Added `features/board-presentation.feature` to verify flat rendering and stable cell sizes.
+- Verification: Oxlint, TypeScript, production build, Pages base-path build, and all 50 Gherkin scenarios pass.
+
 ## Next
 
-Review and publish the 8×8 Bauhaus and feedback update.
+Commit and push the flat grass board and GitHub Pages update.

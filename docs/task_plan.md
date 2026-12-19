@@ -6,18 +6,18 @@ Capture the agreed two-player browser game as Gherkin specifications and a task 
 
 ## Current Phase
 
-Wallfacer UI and container verification complete
+Flat grass board and GitHub Pages workflow complete
 
 ## Next Step
 
-Commit and push the verified project to `javisst/wallfacer`.
+Commit and push the verified follow-up to `javisst/wallfacer`.
 
 ## Agreed Decisions
 
 | Area | Decision |
 | --- | --- |
 | Platform | Browser-only, static SvelteKit |
-| Board | Logical 8×8 square grid with a subtle isometric-style tilt and Bauhaus-inspired presentation |
+| Board | Logical 8×8 flat grass grid with stable cells and raised fake-3D SVG artwork |
 | Players | Blue and Red, one character each; characters do not block each other |
 | Start | Blue at row 7, column 3; Red at row 0, column 3; zero-based coordinates |
 | Castles | Decorative and outside the playable grid; Blue at the bottom, Red at the top |
@@ -27,7 +27,7 @@ Commit and push the verified project to `javisst/wallfacer`.
 | Building | Click any eligible empty cell to build one wall in the current player's color |
 | Validity | Every state must preserve at least one path to victory for both players; characters do not obstruct paths |
 | State | Compressed URL containing the complete current state and action history |
-| Presentation | Whole board visible, Bauhaus-inspired geometric styling, current-player and action-feedback display |
+| Presentation | Flat whole board visible, Bauhaus-inspired geometric styling, grass texture, colored raised walls and knights, current-player and action-feedback display |
 | Feedback | Blocked moves show a message and cell highlight with an optional Web Audio BANG; turns are announced visually and audibly |
 | Testing | Oxlint, TypeScript, Playwright with Gherkin integration; feature files in `features/`; no separate unit-test suite |
 
@@ -44,6 +44,8 @@ Commit and push the verified project to `javisst/wallfacer`.
 | Add minimal playable board visuals | Complete |
 | Verify Apple container workflow | Complete |
 | Resize board to 8×8 and add action feedback | Complete |
+| Remove isometric transform and add GitHub Pages workflow | Complete |
+| Verify stable tiles, BDD commands, and slowed-down testing | Complete |
 
 ## Errors Encountered
 
