@@ -10,7 +10,7 @@ Flat grass board and GitHub Pages workflow complete
 
 ## Next Step
 
-Commit and push the verified follow-up to `javisst/wallfacer`.
+The verified follow-up has been committed and pushed to `javisst/wallfacer` as commit `6c58e0e`.
 
 ## Agreed Decisions
 

@@ -68,4 +68,4 @@
 
 ## Next
 
-Commit and push the flat grass board and GitHub Pages update.
+The flat grass board and GitHub Pages update has been committed and pushed as commit `6c58e0e`.
