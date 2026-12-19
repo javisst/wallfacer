@@ -68,4 +68,4 @@
 
 ## Next
 
-The flat grass board and GitHub Pages update has been committed and pushed as commit `6c58e0e`.
+No pending implementation tasks. The flat grass board and GitHub Pages update was pushed as commit `6c58e0e`; release notes were updated in `48b91b9`.
