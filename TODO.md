@@ -15,6 +15,12 @@
 - [x] Document BDD generation, Playwright execution, and slowed-down testing
 - [x] Make every Gherkin scenario pass through Playwright (50/50)
 
+## Security and future research
+
+- [ ] Evaluate development-container isolation for Pi and project workflows.
+- [ ] Evaluate Apple-container isolation for Pi and project workflows.
+- [ ] Research Pi auto-approval mode and safe permission-gate behavior.
+
 ## Completed implementation
 
 - [x] Scaffold a static SvelteKit application

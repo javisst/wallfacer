@@ -24,6 +24,8 @@ A quiet, browser-only two-player medieval dream built with Svelte and SvelteKit.
 - [Task plan](docs/task_plan.md)
 - [TODO list](TODO.md)
 - [Specification-driven test workflow](docs/test-workflow.md)
+- [Testing README](tests/README.md)
+- [Playwright BDD workbench idea](PLAYWRIGHT_BDD_WORKBENCH_IDEA.md)
 - [Progress log](docs/progress.md)
 
 ## Development approach
